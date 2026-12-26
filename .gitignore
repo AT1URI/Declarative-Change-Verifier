@@ -1,5 +1,5 @@
 apps/verifier/bin/
-dcv
+/dcv
 .terraform/
 *.tfstate
 *.tfstate.*
