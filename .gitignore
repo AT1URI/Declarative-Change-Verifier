@@ -1,0 +1,9 @@
+apps/verifier/bin/
+dcv
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+tfplan.json
+terraform.tfvars
+.env

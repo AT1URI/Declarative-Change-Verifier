@@ -1,0 +1,44 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.10.0",
+  "resource_changes": [
+    {
+      "address": "aws_db_instance.private_app",
+      "mode": "managed",
+      "type": "aws_db_instance",
+      "name": "private_app",
+      "provider_name": "registry.opentofu.org/hashicorp/aws",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "storage_encrypted": true,
+          "publicly_accessible": false,
+          "tags": {
+            "Project": "payments",
+            "Environment": "prod"
+          }
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "aws_vpc_security_group_ingress_rule.db_from_app",
+      "mode": "managed",
+      "type": "aws_vpc_security_group_ingress_rule",
+      "name": "db_from_app",
+      "provider_name": "registry.opentofu.org/hashicorp/aws",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "ip_protocol": "tcp",
+          "from_port": 5432,
+          "to_port": 5432,
+          "cidr_ipv4": "10.20.0.0/16"
+        },
+        "after_unknown": {}
+      }
+    }
+  ]
+}

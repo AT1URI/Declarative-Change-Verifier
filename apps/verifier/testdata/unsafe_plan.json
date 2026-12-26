@@ -1,0 +1,58 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.10.0",
+  "resource_changes": [
+    {
+      "address": "aws_vpc_security_group_ingress_rule.open_ssh",
+      "mode": "managed",
+      "type": "aws_vpc_security_group_ingress_rule",
+      "name": "open_ssh",
+      "provider_name": "registry.opentofu.org/hashicorp/aws",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "ip_protocol": "tcp",
+          "from_port": 22,
+          "to_port": 22,
+          "cidr_ipv4": "0.0.0.0/0"
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "aws_db_instance.exposed_unencrypted",
+      "mode": "managed",
+      "type": "aws_db_instance",
+      "name": "exposed_unencrypted",
+      "provider_name": "registry.opentofu.org/hashicorp/aws",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "storage_encrypted": false,
+          "publicly_accessible": true,
+          "tags": {
+            "Environment": "dev"
+          }
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "aws_s3_bucket.legacy_state",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "legacy_state",
+      "provider_name": "registry.opentofu.org/hashicorp/aws",
+      "change": {
+        "actions": ["delete"],
+        "before": {
+          "bucket": "legacy-bucket"
+        },
+        "after": null,
+        "after_unknown": {}
+      }
+    }
+  ]
+}

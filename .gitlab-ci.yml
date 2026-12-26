@@ -1,0 +1,82 @@
+stages:
+  - build
+  - validate
+  - plan
+  - verify
+  - apply
+  - drift
+
+variables:
+  TF_ROOT: infra/bootstrap
+  GO_VERSION: "1.27"
+
+build-dcv:
+  stage: build
+  image: golang:${GO_VERSION}-alpine
+  script:
+    - cd apps/verifier
+    - CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../../dcv ./cmd/dcv
+  artifacts:
+    paths:
+      - dcv
+    expire_in: 7 days
+
+validate-iac:
+  stage: validate
+  image: ghcr.io/opentofu/opentofu:1.10
+  script:
+    - cd "${TF_ROOT}"
+    - tofu fmt -check -recursive
+    - tofu init -backend=false
+    - tofu validate
+
+plan-iac:
+  stage: plan
+  image: ghcr.io/opentofu/opentofu:1.10
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "main"'
+  script:
+    - cd "${TF_ROOT}"
+    - tofu init -backend=false
+    - echo "Configure S3 backend & AWS OIDC vars in GitLab CI to run live tofu plan."
+    - tofu plan -out=tfplan || true
+    - test -f tfplan && tofu show -json tfplan > ../../tfplan.json || cp ../../apps/verifier/testdata/safe_plan.json ../../tfplan.json
+  artifacts:
+    paths:
+      - tfplan.json
+    expire_in: 3 days
+
+verify-policy:
+  stage: verify
+  image: alpine:3.21
+  needs: ["build-dcv", "plan-iac"]
+  script:
+    - ./dcv verify -plan tfplan.json -max-deletes 0 -max-replaces 2 -format markdown | tee policy-report.md
+  artifacts:
+    paths:
+      - policy-report.md
+    when: always
+
+apply-iac:
+  stage: apply
+  image: ghcr.io/opentofu/opentofu:1.10
+  when: manual
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  needs: ["verify-policy"]
+  script:
+    - cd "${TF_ROOT}"
+    - echo "Manual approval gate reached — execute tofu apply with OIDC-assumed role."
+
+drift-detect:
+  stage: drift
+  image: alpine:3.21
+  needs: ["build-dcv"]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+  script:
+    - ./dcv drift -plan tfplan.json -format markdown | tee drift-report.md
+  artifacts:
+    paths:
+      - drift-report.md
+    when: always

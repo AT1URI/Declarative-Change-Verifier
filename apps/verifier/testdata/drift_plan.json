@@ -1,0 +1,45 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.10.0",
+  "resource_changes": [
+    {
+      "address": "aws_vpc.main",
+      "mode": "managed",
+      "type": "aws_vpc",
+      "name": "main",
+      "provider_name": "registry.opentofu.org/hashicorp/aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": {},
+        "after": {},
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "aws_s3_bucket.state",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "state",
+      "provider_name": "registry.opentofu.org/hashicorp/aws",
+      "change": {
+        "actions": ["update"],
+        "before": { "force_destroy": false },
+        "after": { "force_destroy": true },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "aws_vpc_security_group_ingress_rule.deleted_rule",
+      "mode": "managed",
+      "type": "aws_vpc_security_group_ingress_rule",
+      "name": "deleted_rule",
+      "provider_name": "registry.opentofu.org/hashicorp/aws",
+      "change": {
+        "actions": ["delete"],
+        "before": {},
+        "after": null,
+        "after_unknown": {}
+      }
+    }
+  ]
+}

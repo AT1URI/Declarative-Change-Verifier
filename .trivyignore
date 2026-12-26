@@ -1,0 +1,1 @@
+# Explicit Trivy IaC ignore list (currently empty — bootstrap enforces KMS, TLS-only, versioning, and PAB).
